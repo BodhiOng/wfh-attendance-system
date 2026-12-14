@@ -1,8 +1,16 @@
-# Nestjs specific
-/dist
-/node_modules
-/build
-/tmp
+# Dependencies
+**/node_modules/
+
+# Build output
+**/dist/
+**/build/
+**/coverage/
+
+# Temporary files
+**/tmp/
+**/.cache/
+.temp/
+.tmp/
 
 # Logs
 logs
@@ -19,6 +27,13 @@ lerna-debug.log*
 .env.test
 .env.production
 
-# temp directory
-.temp
-.tmp
+# Local uploads and runtime data
+uploads/
+backend/uploads/
+
+# IDE and operating system files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
