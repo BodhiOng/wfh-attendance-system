@@ -1,5 +1,5 @@
 import { Injectable, OnModuleDestroy } from '@nestjs/common';
-import mysql, { Pool, RowDataPacket } from 'mysql2/promise';
+import mysql, { Pool, ResultSetHeader, RowDataPacket } from 'mysql2/promise';
 
 export type EmployeeRecord = RowDataPacket & {
   id: number;
@@ -11,6 +11,18 @@ export type EmployeeRecord = RowDataPacket & {
   role: 'EMPLOYEE' | 'HRD_ADMIN';
   status: 'ACTIVE' | 'INACTIVE';
 };
+
+type EmployeeInput = {
+  employeeNumber: string;
+  fullName: string;
+  email: string;
+  department: string | null;
+  passwordHash: string;
+  role: EmployeeRecord['role'];
+  status: EmployeeRecord['status'];
+};
+
+type EmployeeUpdate = Partial<EmployeeInput>;
 
 @Injectable()
 export class EmployeeRepository implements OnModuleDestroy {
@@ -47,6 +59,68 @@ export class EmployeeRepository implements OnModuleDestroy {
       [id],
     );
     return rows[0] ?? null;
+  }
+
+  async findByEmployeeNumberOrEmail(employeeNumber: string, email: string, excludeId?: number) {
+    const [rows] = await this.pool.execute<EmployeeRecord[]>(
+      `SELECT id, employee_number, full_name, email, department, password_hash, role, status
+       FROM employees
+       WHERE (employee_number = ? OR email = ?) AND (? IS NULL OR id <> ?)
+       LIMIT 1`,
+      [employeeNumber, email, excludeId ?? null, excludeId ?? null],
+    );
+    return rows[0] ?? null;
+  }
+
+  async findAll(): Promise<EmployeeRecord[]> {
+    const [rows] = await this.pool.execute<EmployeeRecord[]>(
+      `SELECT id, employee_number, full_name, email, department, password_hash, role, status
+       FROM employees
+       ORDER BY id DESC`,
+    );
+    return rows;
+  }
+
+  async create(input: EmployeeInput): Promise<EmployeeRecord> {
+    const [result] = await this.pool.execute<ResultSetHeader>(
+      `INSERT INTO employees
+        (employee_number, full_name, email, department, password_hash, role, status)
+       VALUES (?, ?, ?, ?, ?, ?, ?)`,
+      [input.employeeNumber, input.fullName, input.email, input.department, input.passwordHash, input.role, input.status],
+    );
+    const employee = await this.findById(result.insertId);
+    if (!employee) throw new Error('Employee was created but could not be loaded');
+    return employee;
+  }
+
+  async update(id: number, input: EmployeeUpdate): Promise<EmployeeRecord> {
+    const fields: string[] = [];
+    const values: Array<string | number | null> = [];
+    const columns: [keyof EmployeeUpdate, string][] = [
+      ['employeeNumber', 'employee_number'],
+      ['fullName', 'full_name'],
+      ['email', 'email'],
+      ['department', 'department'],
+      ['passwordHash', 'password_hash'],
+      ['role', 'role'],
+      ['status', 'status'],
+    ];
+
+    for (const [key, column] of columns) {
+      if (input[key] !== undefined) {
+        fields.push(`${column} = ?`);
+        values.push(input[key] as string | null);
+      }
+    }
+
+    if (fields.length) {
+      values.push(id);
+      await this.pool.execute(`UPDATE employees SET ${fields.join(', ')} WHERE id = ?`, values);
+    }
+
+    const employee = await this.findById(id);
+    if (!employee) throw new Error('Employee could not be loaded after update');
+    return employee;
   }
 
   async onModuleDestroy() {
