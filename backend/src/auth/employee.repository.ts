@@ -38,6 +38,17 @@ export class EmployeeRepository implements OnModuleDestroy {
     return rows[0] ?? null;
   }
 
+  async findById(id: number): Promise<EmployeeRecord | null> {
+    const [rows] = await this.pool.execute<EmployeeRecord[]>(
+      `SELECT id, employee_number, full_name, email, department, password_hash, role, status
+       FROM employees
+       WHERE id = ?
+       LIMIT 1`,
+      [id],
+    );
+    return rows[0] ?? null;
+  }
+
   async onModuleDestroy() {
     await this.pool.end();
   }

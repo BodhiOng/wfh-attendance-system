@@ -3,6 +3,7 @@ import { JwtService } from '@nestjs/jwt';
 import { EmployeeRepository } from './employee.repository.js';
 import { LoginDto } from './dto/login.dto.js';
 import { verifyPassword } from './password.js';
+import type { AuthenticatedUser } from './auth.types.js';
 
 @Injectable()
 export class AuthService {
@@ -19,7 +20,7 @@ export class AuthService {
     }
 
     const employee = await this.employees.findByIdentifier(identifier);
-    if (!employee || !(await verifyPassword(employee.password_hash, password))) {
+    if (!employee || employee.status !== 'ACTIVE' || !(await verifyPassword(employee.password_hash, password))) {
       throw new UnauthorizedException('Invalid credentials');
     }
 
@@ -31,14 +32,29 @@ export class AuthService {
 
     return {
       accessToken: await this.jwt.signAsync(payload),
-      user: {
-        id: employee.id,
-        employeeNumber: employee.employee_number,
-        fullName: employee.full_name,
-        email: employee.email,
-        department: employee.department,
-        role: employee.role,
-      },
+      user: this.toPublicUser(employee),
+    };
+  }
+
+  currentUser(user: AuthenticatedUser) {
+    return user;
+  }
+
+  private toPublicUser(employee: {
+    id: number;
+    employee_number: string;
+    full_name: string;
+    email: string;
+    department: string | null;
+    role: 'EMPLOYEE' | 'HRD_ADMIN';
+  }): AuthenticatedUser {
+    return {
+      id: employee.id,
+      employeeNumber: employee.employee_number,
+      fullName: employee.full_name,
+      email: employee.email,
+      department: employee.department,
+      role: employee.role,
     };
   }
 }

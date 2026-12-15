@@ -61,15 +61,15 @@
 
 - [x] Implement JWT access token
 
-- [ ] Implement current-user profile endpoint
+- [x] Implement current-user profile endpoint
 
-- [ ] Add authentication guard
+- [x] Add authentication guard
 
-- [ ] Add role-based authorization guard
+- [x] Add role-based authorization guard
 
-- [ ] Reject inactive users
+- [x] Reject inactive users
 
-- [ ] Add login validation and error handling
+- [x] Add login validation and error handling
 
 - [ ] Seed demo Employee and HRD Admin accounts
 
