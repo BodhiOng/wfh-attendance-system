@@ -71,7 +71,7 @@
 
 - [x] Add login validation and error handling
 
-- [ ] Seed demo Employee and HRD Admin accounts
+- [x] Seed demo Employee and HRD Admin accounts
 
 ### Employee management
 
