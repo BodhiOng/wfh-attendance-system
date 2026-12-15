@@ -53,13 +53,13 @@
 
 ### Authentication
 
-- [ ] Create employee entity and repository
+- [x] Create employee entity and repository
 
-- [ ] Implement password hashing
+- [x] Implement password hashing
 
-- [ ] Implement login endpoint
+- [x] Implement login endpoint
 
-- [ ] Implement JWT access token
+- [x] Implement JWT access token
 
 - [ ] Implement current-user profile endpoint
 
