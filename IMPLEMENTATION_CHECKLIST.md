@@ -75,33 +75,33 @@
 
 ### Employee management
 
-- [ ] Implement create employee endpoint
+- [x] Implement create employee endpoint
 
-- [ ] Implement employee list endpoint
+- [x] Implement employee list endpoint
 
-- [ ] Implement employee detail endpoint
+- [x] Implement employee detail endpoint
 
-- [ ] Implement update employee endpoint
+- [x] Implement update employee endpoint
 
-- [ ] Validate unique employee number
+- [x] Validate unique employee number
 
-- [ ] Validate unique email
+- [x] Validate unique email
 
-- [ ] Support employee status: active/inactive
+- [x] Support employee status: active/inactive
 
-- [ ] Protect employee management endpoints for HRD Admin only
+- [x] Protect employee management endpoints for HRD Admin only
 
-- [ ] Add Swagger documentation for authentication and employee APIs
+- [x] Add Swagger documentation for authentication and employee APIs
 
 ### Day 2 checkpoint
 
-- [ ] Employee can log in
+- [x] Employee can log in
 
-- [ ] HRD Admin can manage employee data
+- [x] HRD Admin can manage employee data
 
-- [ ] Unauthorized users cannot access protected endpoints
+- [x] Unauthorized users cannot access protected endpoints
 
-- [ ] Demo accounts are available
+- [x] Demo accounts are available
 
 ## 16 December — Attendance and Photo Upload
 
