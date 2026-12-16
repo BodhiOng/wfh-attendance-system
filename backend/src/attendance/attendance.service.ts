@@ -2,16 +2,33 @@ import { BadRequestException, Injectable } from '@nestjs/common';
 import type { AuthenticatedUser } from '../auth/auth.types.js';
 import { AttendanceRepository } from './attendance.repository.js';
 import type { AttendanceFilters } from './attendance.types.js';
+import { PhotoStorageService } from './photo-storage.service.js';
+import type { UploadedPhoto } from './photo-storage.service.js';
 
 @Injectable()
 export class AttendanceService {
   private readonly timeZone = process.env.APP_TIMEZONE ?? 'Asia/Bangkok';
 
-  constructor(private readonly attendance: AttendanceRepository) {}
+  constructor(
+    private readonly attendance: AttendanceRepository,
+    private readonly photos: PhotoStorageService,
+  ) {}
 
-  submit(user: AuthenticatedUser) {
+  async submit(user: AuthenticatedUser, file?: UploadedPhoto) {
+    if (!file) throw new BadRequestException('A JPG, JPEG, or PNG photo is required');
     const now = this.getApplicationDateTime();
-    return this.attendance.create(user.id, now.date, now.dateTime);
+    let photo: Awaited<ReturnType<PhotoStorageService['save']>> | undefined;
+    try {
+      photo = await this.photos.save(user.id, now.date, file);
+      const attendance = await this.attendance.create(user.id, now.date, now.dateTime, photo);
+      return { ...attendance, photoUrl: this.photos.getPublicPath(photo.storageKey) };
+    } catch (error) {
+      if (photo) await this.photos.remove(photo.storageKey);
+      if (error instanceof Error && (error.message.includes('photo') || error.message.includes('Photo'))) {
+        throw new BadRequestException(error.message);
+      }
+      throw error;
+    }
   }
 
   history(user: AuthenticatedUser, filters: AttendanceFilters) {

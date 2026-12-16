@@ -22,14 +22,24 @@ export class AttendanceRepository implements OnModuleDestroy {
     });
   }
 
-  async create(employeeId: number, attendanceDate: string, submittedAt: string): Promise<AttendanceRecord> {
+  async create(
+    employeeId: number,
+    attendanceDate: string,
+    submittedAt: string,
+    photo: {
+      storageKey: string;
+      originalName: string;
+      mimeType: string;
+      sizeBytes: number;
+    },
+  ): Promise<AttendanceRecord> {
     try {
       const [result] = await this.pool.execute<ResultSetHeader>(
         `INSERT INTO attendances
           (employee_id, attendance_date, submitted_at, photo_storage_key,
            photo_original_name, photo_mime_type, photo_size_bytes)
-         VALUES (?, ?, ?, NULL, NULL, NULL, NULL)`,
-        [employeeId, attendanceDate, submittedAt],
+         VALUES (?, ?, ?, ?, ?, ?, ?)`,
+        [employeeId, attendanceDate, submittedAt, photo.storageKey, photo.originalName, photo.mimeType, photo.sizeBytes],
       );
       const attendance = await this.findById(result.insertId);
       if (!attendance) throw new Error('Attendance was created but could not be loaded');
