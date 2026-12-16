@@ -36,6 +36,9 @@ export class EmployeeRepository implements OnModuleDestroy {
       password: process.env.DB_PASSWORD ?? '',
       database: process.env.DB_DATABASE ?? process.env.DB_NAME ?? 'wfh_attendance',
       connectionLimit: 10,
+      // Required for local MySQL caching_sha2_password authentication.
+      // Use TLS or a trusted serverPublicKey in production instead.
+      allowPublicKeyRetrieval: process.env.DB_ALLOW_PUBLIC_KEY_RETRIEVAL === 'true' || process.env.NODE_ENV !== 'production',
     });
   }
 

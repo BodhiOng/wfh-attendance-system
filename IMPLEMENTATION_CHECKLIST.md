@@ -107,25 +107,25 @@
 
 ### Attendance backend
 
-- [ ] Create attendance entity and repository
+- [x] Create attendance entity and repository
 
-- [ ] Add employee-to-attendance relationship
+- [x] Add employee-to-attendance relationship
 
-- [ ] Implement attendance submission endpoint
+- [x] Implement attendance submission endpoint
 
-- [ ] Capture attendance date and time from the server
+- [x] Capture attendance date and time from the server
 
-- [ ] Enforce application timezone
+- [x] Enforce application timezone
 
-- [ ] Prevent duplicate attendance on the same day
+- [x] Prevent duplicate attendance on the same day
 
-- [ ] Implement personal attendance history endpoint
+- [x] Implement personal attendance history endpoint
 
-- [ ] Implement HRD attendance monitoring endpoint
+- [x] Implement HRD attendance monitoring endpoint
 
-- [ ] Add pagination and date/employee filters
+- [x] Add pagination and date/employee filters
 
-- [ ] Ensure HRD attendance access is view-only
+- [x] Ensure HRD attendance access is view-only
 
 ### Photo upload
 

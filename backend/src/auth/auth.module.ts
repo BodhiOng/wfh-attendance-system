@@ -18,6 +18,6 @@ import { EmployeeService } from './employee.service.js';
   ],
   controllers: [AuthController, EmployeeController],
   providers: [AuthService, EmployeeService, EmployeeRepository, JwtAuthGuard, RolesGuard],
-  exports: [AuthService, EmployeeRepository, JwtAuthGuard, RolesGuard],
+  exports: [AuthService, EmployeeRepository, JwtAuthGuard, RolesGuard, JwtModule],
 })
 export class AuthModule {}
