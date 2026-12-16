@@ -78,7 +78,10 @@ export class AttendanceRepository implements OnModuleDestroy {
       [...values, filters.limit, offset],
     );
     const [countRows] = await this.pool.execute<RowDataPacket[]>(
-      `SELECT COUNT(*) AS total FROM attendances a WHERE ${where}`,
+      `SELECT COUNT(*) AS total
+       FROM attendances a
+       INNER JOIN employees e ON e.id = a.employee_id
+       WHERE ${where}`,
       values,
     );
     const total = Number(countRows[0]?.total ?? 0);
