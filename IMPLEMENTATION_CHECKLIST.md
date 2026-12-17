@@ -197,25 +197,13 @@
 
 ### HRD Admin pages
 
-#### Commit 4 — HRD dashboard and employee directory
-
----
-
 - [x] Build HRD dashboard
 
 - [x] Build employee list page
 
-#### Commit 5 — Employee management forms
-
----
-
 - [x] Build add employee form
 
 - [x] Build update employee form
-
-#### Commit 6 — Read-only attendance monitoring
-
----
 
 - [x] Build attendance monitoring page
 
@@ -243,13 +231,13 @@
 
 ### Day 4 checkpoint
 
-- [ ] Employee can complete the full login-to-attendance flow
+- [x] Employee can complete the full login-to-attendance flow
 
-- [ ] HRD Admin can complete the employee-management flow
+- [x] HRD Admin can complete the employee-management flow
 
-- [ ] HRD Admin can monitor attendance from the frontend
+- [x] HRD Admin can monitor attendance from the frontend
 
-- [ ] Frontend handles success, loading, empty, and error states
+- [x] Frontend handles success, loading, empty, and error states
 
 ## 18 December — Testing, Security, Documentation, and Delivery
 
