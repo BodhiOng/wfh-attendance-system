@@ -185,7 +185,6 @@
 
 - [x] Build Employee dashboard
 
-
 - [x] Build WFH attendance page
 
 - [x] Build photo upload and preview component
@@ -193,7 +192,6 @@
 - [x] Display attendance date and time
 
 - [x] Display duplicate attendance error
-
 
 - [x] Build personal attendance history page
 
@@ -211,9 +209,9 @@
 
 ---
 
-- [ ] Build add employee form
+- [x] Build add employee form
 
-- [ ] Build update employee form
+- [x] Build update employee form
 
 #### Commit 6 — Read-only attendance monitoring
 
