@@ -193,13 +193,13 @@
 
 ---
 
-- [ ] Build WFH attendance page
+- [x] Build WFH attendance page
 
-- [ ] Build photo upload and preview component
+- [x] Build photo upload and preview component
 
-- [ ] Display attendance date and time
+- [x] Display attendance date and time
 
-- [ ] Display duplicate attendance error
+- [x] Display duplicate attendance error
 
 #### Commit 3 — Personal attendance history
 
