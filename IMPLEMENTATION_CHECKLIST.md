@@ -129,61 +129,69 @@
 
 ### Photo upload
 
-- [ ] Accept multipart photo upload
+- [x] Accept multipart photo upload
 
-- [ ] Validate JPG, JPEG, and PNG file types
+- [x] Validate JPG, JPEG, and PNG file types
 
-- [ ] Enforce maximum file size of 5 MB
+- [x] Enforce maximum file size of 5 MB
 
-- [ ] Sanitize uploaded file names
+- [x] Sanitize uploaded file names
 
-- [ ] Store photo metadata
+- [x] Store photo metadata
 
-- [ ] Configure local photo storage for development
+- [x] Configure local photo storage for development
 
-- [ ] Return photo path or URL in attendance details
+- [x] Return photo path or URL in attendance details
 
-- [ ] Clean up uploaded files when database saving fails
+- [x] Clean up uploaded files when database saving fails
 
-- [ ] Add Swagger documentation for attendance APIs
+- [x] Add Swagger documentation for attendance APIs
 
 ### Day 3 checkpoint
 
-- [ ] Employee can submit one attendance with a photo
+- [x] Employee can submit one attendance with a photo
 
-- [ ] Duplicate attendance is rejected
+- [x] Duplicate attendance is rejected
 
-- [ ] Employee can view personal attendance history
+- [x] Employee can view personal attendance history
 
-- [ ] HRD Admin can view and filter all attendance records
+- [x] HRD Admin can view and filter all attendance records
 
 ## 17 December — React Frontend and API Integration
 
 ### Shared frontend
 
-- [ ] Configure React Router
+- [x] Configure React Router
 
-- [ ] Create API client with Axios or Fetch
+- [x] Create API client with Axios or Fetch
 
-- [ ] Implement token storage and authenticated requests
+- [x] Implement token storage and authenticated requests
 
-- [ ] Implement protected routes
+- [x] Implement protected routes
 
-- [ ] Implement role-based route handling
+- [x] Implement role-based route handling
 
-- [ ] Add loading states
+- [x] Add loading states
 
-- [ ] Add empty states
+- [x] Add empty states
 
-- [ ] Add error states
+- [x] Add error states
 
-- [ ] Add responsive layout
+- [x] Add responsive layout
 
 ### Employee pages
 
-- [ ] Build Login page
+#### Commit 1 — Shared frontend foundation through employee dashboard
 
-- [ ] Build Employee dashboard
+---
+
+- [x] Build Login page
+
+- [x] Build Employee dashboard
+
+#### Commit 2 — Complete WFH attendance submission flow
+
+---
 
 - [ ] Build WFH attendance page
 
@@ -192,6 +200,10 @@
 - [ ] Display attendance date and time
 
 - [ ] Display duplicate attendance error
+
+#### Commit 3 — Personal attendance history
+
+---
 
 - [ ] Build personal attendance history page
 
