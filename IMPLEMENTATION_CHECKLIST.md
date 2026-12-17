@@ -217,13 +217,13 @@
 
 ---
 
-- [ ] Build attendance monitoring page
+- [x] Build attendance monitoring page
 
-- [ ] Add employee and date filters
+- [x] Add employee and date filters
 
-- [ ] Add attendance detail and photo preview
+- [x] Add attendance detail and photo preview
 
-- [ ] Ensure attendance pages have no edit/delete controls
+- [x] Ensure attendance pages have no edit/delete controls
 
 ### Reusable components
 
