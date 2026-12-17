@@ -181,17 +181,10 @@
 
 ### Employee pages
 
-#### Commit 1 — Shared frontend foundation through employee dashboard
-
----
-
 - [x] Build Login page
 
 - [x] Build Employee dashboard
 
-#### Commit 2 — Complete WFH attendance submission flow
-
----
 
 - [x] Build WFH attendance page
 
@@ -201,21 +194,30 @@
 
 - [x] Display duplicate attendance error
 
-#### Commit 3 — Personal attendance history
 
----
-
-- [ ] Build personal attendance history page
+- [x] Build personal attendance history page
 
 ### HRD Admin pages
 
-- [ ] Build HRD dashboard
+#### Commit 4 — HRD dashboard and employee directory
 
-- [ ] Build employee list page
+---
+
+- [x] Build HRD dashboard
+
+- [x] Build employee list page
+
+#### Commit 5 — Employee management forms
+
+---
 
 - [ ] Build add employee form
 
 - [ ] Build update employee form
+
+#### Commit 6 — Read-only attendance monitoring
+
+---
 
 - [ ] Build attendance monitoring page
 
