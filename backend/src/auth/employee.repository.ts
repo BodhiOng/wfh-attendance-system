@@ -34,11 +34,14 @@ export class EmployeeRepository implements OnModuleDestroy {
       port: Number(process.env.DB_PORT ?? 3306),
       user: process.env.DB_USERNAME ?? 'root',
       password: process.env.DB_PASSWORD ?? '',
-      database: process.env.DB_DATABASE ?? process.env.DB_NAME ?? 'wfh_attendance',
+      database:
+        process.env.DB_DATABASE ?? process.env.DB_NAME ?? 'wfh_attendance',
       connectionLimit: 10,
       // Required for local MySQL caching_sha2_password authentication.
       // Use TLS or a trusted serverPublicKey in production instead.
-      allowPublicKeyRetrieval: process.env.DB_ALLOW_PUBLIC_KEY_RETRIEVAL === 'true' || process.env.NODE_ENV !== 'production',
+      allowPublicKeyRetrieval:
+        process.env.DB_ALLOW_PUBLIC_KEY_RETRIEVAL === 'true' ||
+        process.env.NODE_ENV !== 'production',
     });
   }
 
@@ -64,7 +67,11 @@ export class EmployeeRepository implements OnModuleDestroy {
     return rows[0] ?? null;
   }
 
-  async findByEmployeeNumberOrEmail(employeeNumber: string, email: string, excludeId?: number) {
+  async findByEmployeeNumberOrEmail(
+    employeeNumber: string,
+    email: string,
+    excludeId?: number,
+  ) {
     const [rows] = await this.pool.execute<EmployeeRecord[]>(
       `SELECT id, employee_number, full_name, email, department, password_hash, role, status
        FROM employees
@@ -89,10 +96,19 @@ export class EmployeeRepository implements OnModuleDestroy {
       `INSERT INTO employees
         (employee_number, full_name, email, department, password_hash, role, status)
        VALUES (?, ?, ?, ?, ?, ?, ?)`,
-      [input.employeeNumber, input.fullName, input.email, input.department, input.passwordHash, input.role, input.status],
+      [
+        input.employeeNumber,
+        input.fullName,
+        input.email,
+        input.department,
+        input.passwordHash,
+        input.role,
+        input.status,
+      ],
     );
     const employee = await this.findById(result.insertId);
-    if (!employee) throw new Error('Employee was created but could not be loaded');
+    if (!employee)
+      throw new Error('Employee was created but could not be loaded');
     return employee;
   }
 
@@ -118,7 +134,10 @@ export class EmployeeRepository implements OnModuleDestroy {
 
     if (fields.length) {
       values.push(id);
-      await this.pool.execute(`UPDATE employees SET ${fields.join(', ')} WHERE id = ?`, values);
+      await this.pool.execute(
+        `UPDATE employees SET ${fields.join(', ')} WHERE id = ?`,
+        values,
+      );
     }
 
     const employee = await this.findById(id);

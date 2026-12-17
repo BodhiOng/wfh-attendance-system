@@ -227,19 +227,19 @@
 
 ### Reusable components
 
-- [ ] Create `ProtectedRoute`
+- [x] Create `ProtectedRoute`
 
-- [ ] Create `RoleGuard`
+- [x] Create `RoleGuard`
 
-- [ ] Create `DataTable`
+- [x] Create `DataTable`
 
-- [ ] Create `Pagination`
+- [x] Create `Pagination`
 
-- [ ] Create `FileUploader`
+- [x] Create `FileUploader`
 
-- [ ] Create `StatusBadge`
+- [x] Create `StatusBadge`
 
-- [ ] Create `Alert`
+- [x] Create `Alert`
 
 ### Day 4 checkpoint
 

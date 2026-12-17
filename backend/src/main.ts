@@ -9,15 +9,31 @@ async function bootstrap() {
   const app = await NestFactory.create(AppModule);
   app.setGlobalPrefix('api/v1');
   app.enableCors({ origin: true, credentials: true });
-  app.use('/uploads', express.static(path.resolve(process.env.UPLOAD_DIR ?? 'uploads')));
-  app.useGlobalPipes(new ValidationPipe({ whitelist: true, forbidNonWhitelisted: true, transform: true }));
+  app.use(
+    '/uploads',
+    express.static(path.resolve(process.env.UPLOAD_DIR ?? 'uploads')),
+  );
+  app.useGlobalPipes(
+    new ValidationPipe({
+      whitelist: true,
+      forbidNonWhitelisted: true,
+      transform: true,
+    }),
+  );
 
   const swaggerConfig = new DocumentBuilder()
     .setTitle('WFH Attendance API')
-    .setDescription('Authentication and employee management endpoints for the WFH Attendance System')
+    .setDescription(
+      'Authentication and employee management endpoints for the WFH Attendance System',
+    )
     .setVersion('1.0')
     .addBearerAuth(
-      { type: 'http', scheme: 'bearer', bearerFormat: 'JWT', description: 'Enter a JWT access token' },
+      {
+        type: 'http',
+        scheme: 'bearer',
+        bearerFormat: 'JWT',
+        description: 'Enter a JWT access token',
+      },
       'access-token',
     )
     .build();

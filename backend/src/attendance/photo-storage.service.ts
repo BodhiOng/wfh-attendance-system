@@ -19,7 +19,9 @@ export const ALLOWED_PHOTO_TYPES = new Map([
 
 @Injectable()
 export class PhotoStorageService {
-  private readonly uploadDirectory = path.resolve(process.env.UPLOAD_DIR ?? 'uploads');
+  private readonly uploadDirectory = path.resolve(
+    process.env.UPLOAD_DIR ?? 'uploads',
+  );
 
   async save(employeeId: number, attendanceDate: string, file: UploadedPhoto) {
     const extension = ALLOWED_PHOTO_TYPES.get(file.mimetype);
@@ -63,15 +65,20 @@ export class PhotoStorageService {
   }
 
   private isAllowedExtension(originalName: string, expectedExtension: string) {
-    return path.extname(path.basename(originalName)).toLowerCase() === expectedExtension;
+    return (
+      path.extname(path.basename(originalName)).toLowerCase() ===
+      expectedExtension
+    );
   }
 
   private sanitizeOriginalName(originalName: string, extension: string) {
-    const baseName = path.basename(originalName, path.extname(originalName))
-      .normalize('NFKC')
-      .replace(/[^a-zA-Z0-9_-]+/g, '_')
-      .replace(/^[_-]+|[_-]+$/g, '')
-      .slice(0, 100) || 'photo';
+    const baseName =
+      path
+        .basename(originalName, path.extname(originalName))
+        .normalize('NFKC')
+        .replace(/[^a-zA-Z0-9_-]+/g, '_')
+        .replace(/^[_-]+|[_-]+$/g, '')
+        .slice(0, 100) || 'photo';
     return `${baseName}${extension}`;
   }
 }

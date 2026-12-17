@@ -4,7 +4,9 @@ import { loadEnvFile } from './load-env.mjs';
 await loadEnvFile();
 
 if (!process.argv.includes('--confirm')) {
-  console.error('This permanently deletes all employees and attendance records.');
+  console.error(
+    'This permanently deletes all employees and attendance records.',
+  );
   console.error('Run again with: node scripts/reset-demo-db.mjs --confirm');
   process.exit(1);
 }
@@ -16,7 +18,9 @@ const pool = mysql.createPool({
   password: process.env.DB_PASSWORD ?? '',
   database: process.env.DB_DATABASE ?? process.env.DB_NAME ?? 'wfh_attendance',
   socketPath: process.env.DB_SOCKET_PATH || undefined,
-  allowPublicKeyRetrieval: process.env.DB_ALLOW_PUBLIC_KEY_RETRIEVAL === 'true' || process.env.NODE_ENV !== 'production',
+  allowPublicKeyRetrieval:
+    process.env.DB_ALLOW_PUBLIC_KEY_RETRIEVAL === 'true' ||
+    process.env.NODE_ENV !== 'production',
 });
 
 try {

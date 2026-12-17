@@ -15,16 +15,28 @@ export class AttendanceService {
   ) {}
 
   async submit(user: AuthenticatedUser, file?: UploadedPhoto) {
-    if (!file) throw new BadRequestException('A JPG, JPEG, or PNG photo is required');
+    if (!file)
+      throw new BadRequestException('A JPG, JPEG, or PNG photo is required');
     const now = this.getApplicationDateTime();
     let photo: Awaited<ReturnType<PhotoStorageService['save']>> | undefined;
     try {
       photo = await this.photos.save(user.id, now.date, file);
-      const attendance = await this.attendance.create(user.id, now.date, now.dateTime, photo);
-      return { ...attendance, photoUrl: this.photos.getPublicPath(photo.storageKey) };
+      const attendance = await this.attendance.create(
+        user.id,
+        now.date,
+        now.dateTime,
+        photo,
+      );
+      return {
+        ...attendance,
+        photoUrl: this.photos.getPublicPath(photo.storageKey),
+      };
     } catch (error) {
       if (photo) await this.photos.remove(photo.storageKey);
-      if (error instanceof Error && (error.message.includes('photo') || error.message.includes('Photo'))) {
+      if (
+        error instanceof Error &&
+        (error.message.includes('photo') || error.message.includes('Photo'))
+      ) {
         throw new BadRequestException(error.message);
       }
       throw error;
@@ -42,7 +54,11 @@ export class AttendanceService {
   }
 
   private validateDateRange(filters: AttendanceFilters) {
-    if (filters.fromDate && filters.toDate && filters.fromDate > filters.toDate) {
+    if (
+      filters.fromDate &&
+      filters.toDate &&
+      filters.fromDate > filters.toDate
+    ) {
       throw new BadRequestException('fromDate must be on or before toDate');
     }
   }
@@ -58,8 +74,13 @@ export class AttendanceService {
       second: '2-digit',
       hourCycle: 'h23',
     }).formatToParts(new Date());
-    const values = Object.fromEntries(parts.map(({ type, value }) => [type, value]));
+    const values = Object.fromEntries(
+      parts.map(({ type, value }) => [type, value]),
+    );
     const date = `${values.year}-${values.month}-${values.day}`;
-    return { date, dateTime: `${date} ${values.hour}:${values.minute}:${values.second}` };
+    return {
+      date,
+      dateTime: `${date} ${values.hour}:${values.minute}:${values.second}`,
+    };
   }
 }

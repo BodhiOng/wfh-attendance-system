@@ -20,7 +20,11 @@ export class AuthService {
     }
 
     const employee = await this.employees.findByIdentifier(identifier);
-    if (!employee || employee.status !== 'ACTIVE' || !(await verifyPassword(employee.password_hash, password))) {
+    if (
+      !employee ||
+      employee.status !== 'ACTIVE' ||
+      !(await verifyPassword(employee.password_hash, password))
+    ) {
       throw new UnauthorizedException('Invalid credentials');
     }
 

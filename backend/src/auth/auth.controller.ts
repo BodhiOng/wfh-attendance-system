@@ -17,8 +17,14 @@ export class AuthController {
 
   @Post('login')
   @ApiOperation({ summary: 'Log in with an employee number or email' })
-  @ApiResponse({ status: 201, description: 'Returns a JWT access token and public user profile.' })
-  @ApiResponse({ status: 401, description: 'Invalid credentials or inactive account.' })
+  @ApiResponse({
+    status: 201,
+    description: 'Returns a JWT access token and public user profile.',
+  })
+  @ApiResponse({
+    status: 401,
+    description: 'Invalid credentials or inactive account.',
+  })
   login(@Body() credentials: LoginDto) {
     return this.authService.login(credentials);
   }
@@ -27,8 +33,14 @@ export class AuthController {
   @UseGuards(JwtAuthGuard)
   @ApiBearerAuth('access-token')
   @ApiOperation({ summary: 'Get the currently authenticated employee' })
-  @ApiResponse({ status: 200, description: 'Returns the authenticated employee profile.' })
-  @ApiResponse({ status: 401, description: 'Missing, invalid, expired, or inactive authentication token.' })
+  @ApiResponse({
+    status: 200,
+    description: 'Returns the authenticated employee profile.',
+  })
+  @ApiResponse({
+    status: 401,
+    description: 'Missing, invalid, expired, or inactive authentication token.',
+  })
   me(@Req() request: AuthenticatedRequest) {
     return this.authService.currentUser(request.user);
   }

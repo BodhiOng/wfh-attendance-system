@@ -13,11 +13,26 @@ import { EmployeeService } from './employee.service.js';
   imports: [
     JwtModule.register({
       secret: process.env.JWT_SECRET ?? 'development-only-change-me',
-      signOptions: { expiresIn: (process.env.JWT_EXPIRES_IN ?? '1h') as SignOptions['expiresIn'] },
+      signOptions: {
+        expiresIn: (process.env.JWT_EXPIRES_IN ??
+          '1h') as SignOptions['expiresIn'],
+      },
     }),
   ],
   controllers: [AuthController, EmployeeController],
-  providers: [AuthService, EmployeeService, EmployeeRepository, JwtAuthGuard, RolesGuard],
-  exports: [AuthService, EmployeeRepository, JwtAuthGuard, RolesGuard, JwtModule],
+  providers: [
+    AuthService,
+    EmployeeService,
+    EmployeeRepository,
+    JwtAuthGuard,
+    RolesGuard,
+  ],
+  exports: [
+    AuthService,
+    EmployeeRepository,
+    JwtAuthGuard,
+    RolesGuard,
+    JwtModule,
+  ],
 })
 export class AuthModule {}

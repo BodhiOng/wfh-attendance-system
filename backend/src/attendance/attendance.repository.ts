@@ -1,6 +1,9 @@
 import { ConflictException, Injectable, OnModuleDestroy } from '@nestjs/common';
 import mysql, { Pool, ResultSetHeader, RowDataPacket } from 'mysql2/promise';
-import type { AttendanceFilters, AttendanceRecord } from './attendance.types.js';
+import type {
+  AttendanceFilters,
+  AttendanceRecord,
+} from './attendance.types.js';
 
 type AttendanceRow = RowDataPacket & AttendanceRecord;
 
@@ -14,11 +17,14 @@ export class AttendanceRepository implements OnModuleDestroy {
       port: Number(process.env.DB_PORT ?? 3306),
       user: process.env.DB_USERNAME ?? 'root',
       password: process.env.DB_PASSWORD ?? '',
-      database: process.env.DB_DATABASE ?? process.env.DB_NAME ?? 'wfh_attendance',
+      database:
+        process.env.DB_DATABASE ?? process.env.DB_NAME ?? 'wfh_attendance',
       connectionLimit: 10,
       // Required for local MySQL caching_sha2_password authentication.
       // Use TLS or a trusted serverPublicKey in production instead.
-      allowPublicKeyRetrieval: process.env.DB_ALLOW_PUBLIC_KEY_RETRIEVAL === 'true' || process.env.NODE_ENV !== 'production',
+      allowPublicKeyRetrieval:
+        process.env.DB_ALLOW_PUBLIC_KEY_RETRIEVAL === 'true' ||
+        process.env.NODE_ENV !== 'production',
     });
   }
 
@@ -39,26 +45,44 @@ export class AttendanceRepository implements OnModuleDestroy {
           (employee_id, attendance_date, submitted_at, photo_storage_key,
            photo_original_name, photo_mime_type, photo_size_bytes)
          VALUES (?, ?, ?, ?, ?, ?, ?)`,
-        [employeeId, attendanceDate, submittedAt, photo.storageKey, photo.originalName, photo.mimeType, photo.sizeBytes],
+        [
+          employeeId,
+          attendanceDate,
+          submittedAt,
+          photo.storageKey,
+          photo.originalName,
+          photo.mimeType,
+          photo.sizeBytes,
+        ],
       );
       const attendance = await this.findById(result.insertId);
-      if (!attendance) throw new Error('Attendance was created but could not be loaded');
+      if (!attendance)
+        throw new Error('Attendance was created but could not be loaded');
       return attendance;
     } catch (error) {
       if (this.isDuplicateAttendance(error)) {
-        throw new ConflictException('Attendance has already been submitted for today');
+        throw new ConflictException(
+          'Attendance has already been submitted for today',
+        );
       }
       throw error;
     }
   }
 
   async findById(id: number): Promise<AttendanceRecord | null> {
-    const [rows] = await this.pool.execute<AttendanceRow[]>(this.baseQuery('a.id = ?'), [id]);
+    const [rows] = await this.pool.execute<AttendanceRow[]>(
+      this.baseQuery('a.id = ?'),
+      [id],
+    );
     return rows[0] ?? null;
   }
 
   async findForEmployee(employeeId: number, filters: AttendanceFilters) {
-    return this.findMany({ ...filters, employeeId: undefined, employeeDbId: employeeId });
+    return this.findMany({
+      ...filters,
+      employeeId: undefined,
+      employeeDbId: employeeId,
+    });
   }
 
   async findMany(filters: AttendanceFilters) {
@@ -116,7 +140,12 @@ export class AttendanceRepository implements OnModuleDestroy {
   }
 
   private isDuplicateAttendance(error: unknown) {
-    return typeof error === 'object' && error !== null && 'code' in error && error.code === 'ER_DUP_ENTRY';
+    return (
+      typeof error === 'object' &&
+      error !== null &&
+      'code' in error &&
+      error.code === 'ER_DUP_ENTRY'
+    );
   }
 
   async onModuleDestroy() {

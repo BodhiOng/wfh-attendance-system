@@ -40,7 +40,9 @@ const users = [
 
 try {
   for (const user of users) {
-    const passwordHash = await argon2.hash(user.password, { type: argon2.argon2id });
+    const passwordHash = await argon2.hash(user.password, {
+      type: argon2.argon2id,
+    });
     await pool.execute(
       `INSERT INTO employees
         (employee_number, full_name, email, department, password_hash, role, status)
@@ -52,7 +54,14 @@ try {
         password_hash = VALUES(password_hash),
         role = VALUES(role),
         status = 'ACTIVE'`,
-      [user.employeeNumber, user.fullName, user.email, user.department, passwordHash, user.role],
+      [
+        user.employeeNumber,
+        user.fullName,
+        user.email,
+        user.department,
+        passwordHash,
+        user.role,
+      ],
     );
   }
 

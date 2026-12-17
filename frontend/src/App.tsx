@@ -1,55 +1,189 @@
-/* eslint-disable react-hooks/set-state-in-effect, react-hooks/exhaustive-deps */
-import { BrowserRouter, Navigate, NavLink, Outlet, Route, Routes, useLocation, useNavigate, useParams } from 'react-router-dom'
-import { useEffect, useState } from 'react'
-import type { FormEvent, ReactNode } from 'react'
-import './App.css'
-import './admin.css'
+import {
+  BrowserRouter,
+  Navigate,
+  NavLink,
+  Outlet,
+  Route,
+  Routes,
+} from "react-router-dom";
+import type { ReactNode } from "react";
+import "./App.css";
+import "./admin.css";
+import { useAuth } from "./auth/useAuth.ts";
+import { Brand } from "./components/Brand.tsx";
+import { ProtectedRoute } from "./components/ProtectedRoute.tsx";
+import { RoleGuard } from "./components/RoleGuard.tsx";
+import { Dashboard as AdminDashboard } from "./pages/admin/Dashboard.tsx";
+import { EmployeeFormPage } from "./pages/admin/EmployeeFormPage.tsx";
+import { EmployeesPage } from "./pages/admin/EmployeesPage.tsx";
+import { MonitoringPage } from "./pages/admin/MonitoringPage.tsx";
+import { AttendancePage } from "./pages/employee/AttendancePage.tsx";
+import { Dashboard as EmployeeDashboard } from "./pages/employee/Dashboard.tsx";
+import { HistoryPage } from "./pages/employee/HistoryPage.tsx";
+import { Login } from "./pages/employee/Login.tsx";
+import type { Role } from "./types.ts";
 
-type Role = 'EMPLOYEE' | 'HRD_ADMIN'
-type User = { id: number; employeeNumber: string; fullName: string; email: string; department: string | null; role: Role; status?: 'ACTIVE' | 'INACTIVE' }
-type Attendance = { id: number; employee_number: string; employee_name: string; attendance_date: string; submitted_at: string; photo_storage_key: string | null; photo_original_name: string | null }
-type SubmissionResult = Pick<Attendance, 'attendance_date' | 'submitted_at'>
-type PageResult = { data: Attendance[]; pagination: { page: number; limit: number; total: number; totalPages: number } }
-const API_URL = import.meta.env.VITE_API_BASE_URL ?? 'http://localhost:3000/api/v1'
-const TOKEN_KEY = 'wfh_access_token'
+function AuthRoute({
+  children,
+  roles,
+}: {
+  children: ReactNode;
+  roles?: Role[];
+}) {
+  const auth = useAuth();
 
-async function apiRequest<T>(path: string, options: RequestInit = {}): Promise<T> {
-  const token = localStorage.getItem(TOKEN_KEY); const headers = new Headers(options.headers)
-  if (!(options.body instanceof FormData)) headers.set('Content-Type', 'application/json')
-  if (token) headers.set('Authorization', `Bearer ${token}`)
-  const response = await fetch(`${API_URL}${path}`, { ...options, headers })
-  if (!response.ok) { let message = 'Something went wrong. Please try again.'; try { const body = await response.json(); message = Array.isArray(body.message) ? body.message.join(', ') : body.message ?? message } catch { /* fallback */ }; if (response.status === 401) window.dispatchEvent(new Event('auth:expired')); throw new Error(message) }
-  return response.status === 204 ? undefined as T : response.json() as Promise<T>
+  return (
+    <ProtectedRoute user={auth.user} loading={auth.loading}>
+      {auth.user && roles ? (
+        <RoleGuard user={auth.user} roles={roles}>
+          {children}
+        </RoleGuard>
+      ) : (
+        children
+      )}
+    </ProtectedRoute>
+  );
 }
 
-function useAuth() {
-  const [user, setUser] = useState<User | null>(null); const [loading, setLoading] = useState(true); const navigate = useNavigate()
-  useEffect(() => { const expire = () => { localStorage.removeItem(TOKEN_KEY); setUser(null); navigate('/login') }; window.addEventListener('auth:expired', expire); const token = localStorage.getItem(TOKEN_KEY); if (!token) { setLoading(false); return () => window.removeEventListener('auth:expired', expire) }; apiRequest<User>('/auth/me').then(setUser).catch(() => localStorage.removeItem(TOKEN_KEY)).finally(() => setLoading(false)); return () => window.removeEventListener('auth:expired', expire) }, [navigate])
-  return { user, loading, login: (next: User) => setUser(next), logout: () => { localStorage.removeItem(TOKEN_KEY); setUser(null); navigate('/login') } }
-}
-function Loading({ label = 'Loading your workspace…' }: { label?: string }) { return <div className="state-screen"><span className="spinner" />{label}</div> }
-function ErrorState({ message, onRetry }: { message: string; onRetry?: () => void }) { return <div className="state-card error-state"><strong>We couldn’t load this.</strong><span>{message}</span>{onRetry && <button className="secondary-button" onClick={onRetry}>Try again</button>}</div> }
-function EmptyState({ title, detail }: { title: string; detail: string }) { return <div className="state-card"><div className="empty-icon">—</div><strong>{title}</strong><span>{detail}</span></div> }
-function ProtectedRoute({ children, roles }: { children: ReactNode; roles?: Role[] }) { const { user, loading } = useAuth(); const location = useLocation(); if (loading) return <Loading />; if (!user) return <Navigate to="/login" replace state={{ from: location.pathname }} />; if (roles && !roles.includes(user.role)) return <Navigate to="/forbidden" replace />; return <>{children}</> }
-function Brand({ compact = false }: { compact?: boolean }) { return <div className="topbar-brand"><div className={`brand-mark ${compact ? 'small' : ''}`}>WFH</div><span>Workforce Hub</span></div> }
-function Shell() { const { user, logout } = useAuth(); const admin = user?.role === 'HRD_ADMIN'; return <div className="app-shell"><header className="topbar"><Brand compact /><nav className="nav-links"><NavLink to="/dashboard">Overview</NavLink>{admin ? <><NavLink to="/employees">Employees</NavLink><NavLink to="/monitoring">Monitoring</NavLink></> : <><NavLink to="/attendance">Record attendance</NavLink><NavLink to="/history">My history</NavLink></>}</nav><div className="topbar-user"><div className="avatar">{user?.fullName.charAt(0)}</div><div className="user-copy"><strong>{user?.fullName}</strong><small>{admin ? 'HRD Administrator' : 'Employee'}</small></div><button className="text-button" onClick={logout}>Sign out</button></div></header><main><Outlet /></main></div> }
-
-function Login() { const { user, login } = useAuth(); const navigate = useNavigate(); const [identifier, setIdentifier] = useState(''); const [password, setPassword] = useState(''); const [error, setError] = useState(''); const [submitting, setSubmitting] = useState(false); if (user) return <Navigate to="/dashboard" replace />; async function submit(event: FormEvent) { event.preventDefault(); setError(''); if (!identifier.trim() || !password) { setError('Enter your employee number or email and password.'); return }; setSubmitting(true); try { const result = await apiRequest<{ accessToken: string; user: User }>('/auth/login', { method: 'POST', body: JSON.stringify({ identifier: identifier.trim(), password }) }); localStorage.setItem(TOKEN_KEY, result.accessToken); login(result.user); navigate('/dashboard') } catch (e) { setError(e instanceof Error ? e.message : 'Login failed.') } finally { setSubmitting(false) } }; return <main className="auth-shell"><section className="auth-intro"><Brand /><p className="eyebrow">Workforce operations</p><h1>Work better, together.</h1><p className="intro-copy">Bring attendance, employee records, and workforce visibility together in one place.</p><div className="intro-stat"><strong>01</strong><span>Secure role-based access</span></div><div className="intro-stat"><strong>02</strong><span>Connected workforce records</span></div></section><section className="login-panel"><div className="mobile-brand"><Brand /></div><p className="eyebrow">Welcome back</p><h2>Sign in to Workforce Hub</h2><p className="muted">Use your work credentials to continue.</p><form onSubmit={submit} noValidate><label htmlFor="identifier">Employee number or work email</label><input id="identifier" autoComplete="username" value={identifier} onChange={e => setIdentifier(e.target.value)} placeholder="e.g. EMP-001 or you@company.com" /><label htmlFor="password">Password</label><input id="password" type="password" autoComplete="current-password" value={password} onChange={e => setPassword(e.target.value)} placeholder="Enter your password" />{error && <p className="form-error" role="alert">{error}</p>}<button className="primary-button" disabled={submitting}>{submitting ? 'Signing in…' : 'Sign in'} {!submitting && <span>→</span>}</button></form></section></main> }
-function Dashboard() { const { user } = useAuth(); if (!user) return null; const admin = user.role === 'HRD_ADMIN'; return <section className="page-content"><p className="eyebrow">{admin ? 'Administration' : 'Workforce operations'}</p><h1>Good morning, {user.fullName.split(' ')[0]}.</h1><p className="muted">Here’s your Workforce Hub overview for today.</p><div className="dashboard-grid"><article className="dashboard-card primary-card"><span className="card-icon">✓</span><p className="card-label">{admin ? 'Attendance overview' : 'Today’s attendance'}</p><h2>{admin ? 'Monitor your team' : 'Ready when you are'}</h2><p>{admin ? 'Review the latest workforce attendance submissions.' : 'Submit your proof of work and keep your record up to date.'}</p><NavLink className="primary-button compact" to={admin ? '/monitoring' : '/attendance'}>{admin ? 'View attendance' : 'Record attendance'} <span>→</span></NavLink></article><article className="dashboard-card"><p className="card-label">Your profile</p><h2>{user.employeeNumber}</h2><dl><div><dt>Email</dt><dd>{user.email}</dd></div><div><dt>Department</dt><dd>{user.department || '—'}</dd></div><div><dt>Access</dt><dd>{admin ? 'HRD Admin' : 'Employee'}</dd></div></dl></article>{admin && <article className="dashboard-card admin-card"><p className="card-label">HRD tools</p><h2>Employee management</h2><p>Add, update, and review employee master data.</p><NavLink className="secondary-button" to="/employees">Manage employees <span>→</span></NavLink></article>}</div></section> }
-function FileUploader({ preview, onFile }: { preview: string; onFile: (file?: File) => void }) { return <label className="upload-zone">{preview ? <img src={preview} alt="Selected attendance preview" /> : <><span className="upload-icon">＋</span><strong>Choose a work photo</strong><span>JPG or PNG, up to 5 MB</span></>}<input type="file" accept="image/jpeg,image/png" onChange={e => onFile(e.target.files?.[0])} /></label> }
-
-function AttendancePage() {
-  const [file, setFile] = useState<File | null>(null); const [preview, setPreview] = useState(''); const [submitted, setSubmitted] = useState<SubmissionResult | null>(null); const [error, setError] = useState(''); const [submitting, setSubmitting] = useState(false)
-  function choose(next?: File) { if (!next) return; setSubmitted(null); setError(''); if (!['image/jpeg', 'image/png'].includes(next.type)) { setError('Only JPG, JPEG, and PNG photos are allowed.'); return }; if (next.size > 5 * 1024 * 1024) { setError('Photo must be no larger than 5 MB.'); return }; setFile(next); setPreview(URL.createObjectURL(next)) }
-  async function submit(e: FormEvent) { e.preventDefault(); if (!file) { setError('Please choose a photo before submitting.'); return }; setSubmitting(true); setError(''); try { const body = new FormData(); body.append('photo', file); const result = await apiRequest<Attendance>('/attendance', { method: 'POST', body }); setSubmitted({ attendance_date: result.attendance_date, submitted_at: result.submitted_at }); setFile(null); setPreview('') } catch (e) { const message = e instanceof Error ? e.message : 'Unable to submit attendance.'; setError(message.toLowerCase().includes('already') || message.toLowerCase().includes('duplicate') ? 'Attendance has already been submitted for today.' : message) } finally { setSubmitting(false) } }
-  return <section className="page-content narrow"><p className="eyebrow">Employee attendance</p><h1>Record today’s attendance</h1><p className="muted">Upload a clear photo as proof that you are working from home.</p><form className="form-card" onSubmit={submit}><FileUploader preview={preview} onFile={choose} />{error && <p className="form-error" role="alert">{error}</p>}{submitted && <div className="success-message" role="status"><strong>Attendance submitted successfully.</strong><span>Date: {submitted.attendance_date}</span><span>Time: {submitted.submitted_at}</span></div>}<button className="primary-button" disabled={submitting}>{submitting ? 'Submitting…' : 'Submit attendance'} <span>→</span></button></form></section>
+function DashboardRouter() {
+  const { user } = useAuth();
+  return user?.role === "HRD_ADMIN" ? (
+    <AdminDashboard />
+  ) : (
+    <EmployeeDashboard />
+  );
 }
 
-function PhotoPreview({ attendance, onClose }: { attendance: Attendance; onClose: () => void }) { const photoUrl = attendance.photo_storage_key ? `${API_URL.replace(/\/api\/v1$/, '')}/uploads/${encodeURIComponent(attendance.photo_storage_key)}` : ''; return <div className="modal-backdrop" role="presentation" onClick={onClose}><section className="photo-modal" role="dialog" aria-modal="true" aria-labelledby="photo-title" onClick={event => event.stopPropagation()}><button className="modal-close" onClick={onClose} aria-label="Close photo preview">×</button><p className="eyebrow">Attendance detail</p><h2 id="photo-title">{attendance.employee_name}</h2><dl className="detail-list"><div><dt>Date</dt><dd>{attendance.attendance_date}</dd></div><div><dt>Submitted</dt><dd>{attendance.submitted_at}</dd></div><div><dt>Photo</dt><dd>{attendance.photo_original_name || 'No photo name'}</dd></div></dl>{photoUrl ? <img className="photo-preview" src={photoUrl} alt={`Attendance proof from ${attendance.employee_name}`} /> : <EmptyState title="No photo available" detail="This record does not contain a photo." />}</section></div> }
+function Shell() {
+  const { user, logout } = useAuth();
+  const admin = user?.role === "HRD_ADMIN";
 
-function HistoryPage({ admin = false }: { admin?: boolean }) { const [result, setResult] = useState<PageResult | null>(null); const [loading, setLoading] = useState(true); const [error, setError] = useState(''); const [page, setPage] = useState(1); const [employee, setEmployee] = useState(''); const [from, setFrom] = useState(''); const [to, setTo] = useState(''); const [selected, setSelected] = useState<Attendance | null>(null); async function load() { setLoading(true); setError(''); const query = new URLSearchParams({ page: String(page), limit: '10' }); if (employee) query.set('employeeId', employee); if (from) query.set('fromDate', from); if (to) query.set('toDate', to); try { setResult(await apiRequest<PageResult>(admin ? `/attendance/monitoring?${query}` : `/attendance/history?${query}`)) } catch (e) { setError(e instanceof Error ? e.message : 'Unable to load attendance.') } finally { setLoading(false) } }; useEffect(() => { void load() }, [page, admin]); return <section className="page-content"><p className="eyebrow">{admin ? 'HRD monitoring' : 'Your records'}</p><h1>{admin ? 'Attendance monitoring' : 'Attendance history'}</h1><p className="muted">{admin ? 'View-only access to submitted workforce attendance.' : 'A complete record of your submitted attendance.'}</p><div className="filters">{admin && <input placeholder="Employee number" value={employee} onChange={e => setEmployee(e.target.value)} />}<input type="date" value={from} onChange={e => setFrom(e.target.value)} /><input type="date" value={to} onChange={e => setTo(e.target.value)} /><button className="secondary-button" onClick={() => { setPage(1); void load() }}>Filter</button></div>{loading ? <Loading label="Loading attendance…" /> : error ? <ErrorState message={error} onRetry={() => void load()} /> : !result?.data.length ? <EmptyState title="No attendance records yet" detail={admin ? 'Submitted attendance will appear here.' : 'Your submitted attendance will appear here.'} /> : <><div className="table-wrap"><table><thead><tr><th>Date</th>{admin && <th>Employee</th>}<th>Submitted at</th><th>Status</th>{admin && <th>Details</th>}</tr></thead><tbody>{result.data.map(row => <tr key={row.id}><td>{row.attendance_date}</td>{admin && <td><strong>{row.employee_name}</strong><small>{row.employee_number}</small></td>}<td>{row.submitted_at}</td><td><span className="status-badge">Submitted</span></td>{admin && <td><button className="table-action detail-button" onClick={() => setSelected(row)}>View detail</button></td>}</tr>)}</tbody></table></div><div className="pagination"><span>{result.pagination.total} records</span><button disabled={page <= 1} onClick={() => setPage(page - 1)}>Previous</button><span>Page {page} of {result.pagination.totalPages}</span><button disabled={page >= result.pagination.totalPages} onClick={() => setPage(page + 1)}>Next</button></div></>}{selected && <PhotoPreview attendance={selected} onClose={() => setSelected(null)} />}</section> }
-function EmployeeFormPage() { const { id } = useParams(); const navigate = useNavigate(); const editing = Boolean(id); const [form, setForm] = useState({ employeeNumber: '', fullName: '', email: '', department: '', password: '', role: 'EMPLOYEE' as Role, status: 'ACTIVE' as 'ACTIVE' | 'INACTIVE' }); const [loading, setLoading] = useState(editing); const [submitting, setSubmitting] = useState(false); const [error, setError] = useState(''); useEffect(() => { if (!id) return; apiRequest<User>(`/employees/${id}`).then(employee => setForm({ employeeNumber: employee.employeeNumber, fullName: employee.fullName, email: employee.email, department: employee.department ?? '', password: '', role: employee.role, status: employee.status ?? 'ACTIVE' })).catch(e => setError(e instanceof Error ? e.message : 'Unable to load employee.')).finally(() => setLoading(false)) }, [id]); function update(field: keyof typeof form, value: string) { setForm(current => ({ ...current, [field]: value })) } async function submit(event: FormEvent) { event.preventDefault(); setError(''); if (!form.employeeNumber.trim() || !form.fullName.trim() || !form.email.trim() || (!editing && form.password.length < 8)) { setError(editing ? 'Employee number, name, and email are required.' : 'Employee number, name, email, and a password of at least 8 characters are required.'); return }; setSubmitting(true); const payload = { employeeNumber: form.employeeNumber.trim(), fullName: form.fullName.trim(), email: form.email.trim(), department: form.department.trim() || null, role: form.role, status: form.status, ...(form.password ? { password: form.password } : {}) }; try { await apiRequest<User>(editing ? `/employees/${id}` : '/employees', { method: editing ? 'PATCH' : 'POST', body: JSON.stringify(payload) }); navigate('/employees') } catch (e) { setError(e instanceof Error ? e.message : 'Unable to save employee.') } finally { setSubmitting(false) } } if (loading) return <Loading label="Loading employee…" />; return <section className="page-content narrow"><p className="eyebrow">HRD administration</p><h1>{editing ? 'Update employee' : 'Add employee'}</h1><p className="muted">{editing ? 'Update employee details and access settings.' : 'Create a new employee account.'}</p><form className="form-card admin-form" onSubmit={submit}><div className="form-grid"><label>Employee number<input value={form.employeeNumber} onChange={e => update('employeeNumber', e.target.value)} required /></label><label>Full name<input value={form.fullName} onChange={e => update('fullName', e.target.value)} required /></label><label>Work email<input type="email" value={form.email} onChange={e => update('email', e.target.value)} required /></label><label>Department<input value={form.department} onChange={e => update('department', e.target.value)} /></label><label>Password{editing && <small>Leave blank to keep the current password.</small>}<input type="password" minLength={editing ? 0 : 8} value={form.password} onChange={e => update('password', e.target.value)} required={!editing} /></label><label>Role<select value={form.role} onChange={e => update('role', e.target.value)}><option value="EMPLOYEE">Employee</option><option value="HRD_ADMIN">HRD Admin</option></select></label><label>Status<select value={form.status} onChange={e => update('status', e.target.value)}><option value="ACTIVE">Active</option><option value="INACTIVE">Inactive</option></select></label></div>{error && <p className="form-error" role="alert">{error}</p>}<div className="form-actions"><NavLink className="secondary-button" to="/employees">Cancel</NavLink><button className="primary-button" disabled={submitting}>{submitting ? 'Saving…' : editing ? 'Save changes' : 'Create employee'} <span>→</span></button></div></form></section> }
-function EmployeesPage() { const [employees, setEmployees] = useState<User[]>([]); const [loading, setLoading] = useState(true); const [error, setError] = useState(''); useEffect(() => { apiRequest<User[]>('/employees').then(setEmployees).catch(e => setError(e instanceof Error ? e.message : 'Unable to load employees.')).finally(() => setLoading(false)) }, []); return <section className="page-content"><div className="page-heading"><div><p className="eyebrow">HRD administration</p><h1>Employee directory</h1><p className="muted">Manage workforce access and employee master data.</p></div><NavLink className="primary-button compact" to="/employees/new">Add employee <span>＋</span></NavLink></div>{loading ? <Loading label="Loading employees…" /> : error ? <ErrorState message={error} /> : !employees.length ? <EmptyState title="No employees found" detail="Employee records will appear here." /> : <div className="table-wrap"><table><thead><tr><th>Employee</th><th>Department</th><th>Role</th><th>Status</th><th>Action</th></tr></thead><tbody>{employees.map(employee => <tr key={employee.id}><td><strong>{employee.fullName}</strong><small>{employee.employeeNumber}<br />{employee.email}</small></td><td>{employee.department || '—'}</td><td>{employee.role === 'HRD_ADMIN' ? 'HRD Admin' : 'Employee'}</td><td><span className={`status-badge ${employee.status === 'INACTIVE' ? 'inactive-badge' : ''}`}>{employee.status === 'INACTIVE' ? 'Inactive' : 'Active'}</span></td><td><NavLink className="table-action" to={`/employees/${employee.id}/edit`}>Edit</NavLink></td></tr>)}</tbody></table></div>}</section> }
-function Forbidden() { return <section className="page-content"><div className="state-card"><div className="empty-icon">!</div><strong>Access restricted</strong><span>You do not have permission to view this page.</span><NavLink className="secondary-button" to="/dashboard">Back to overview</NavLink></div></section> }
-function App() { return <BrowserRouter><Routes><Route path="/login" element={<Login />} /><Route path="/forbidden" element={<ProtectedRoute><Forbidden /></ProtectedRoute>} /><Route element={<ProtectedRoute><Shell /></ProtectedRoute>}><Route index element={<Navigate to="/dashboard" replace />} /><Route path="dashboard" element={<Dashboard />} /><Route path="attendance" element={<ProtectedRoute roles={['EMPLOYEE']}><AttendancePage /></ProtectedRoute>} /><Route path="history" element={<ProtectedRoute roles={['EMPLOYEE']}><HistoryPage /></ProtectedRoute>} /><Route path="employees/new" element={<ProtectedRoute roles={['HRD_ADMIN']}><EmployeeFormPage /></ProtectedRoute>} /><Route path="employees/:id/edit" element={<ProtectedRoute roles={['HRD_ADMIN']}><EmployeeFormPage /></ProtectedRoute>} /><Route path="employees" element={<ProtectedRoute roles={['HRD_ADMIN']}><EmployeesPage /></ProtectedRoute>} /><Route path="monitoring" element={<ProtectedRoute roles={['HRD_ADMIN']}><HistoryPage admin /></ProtectedRoute>} /></Route><Route path="*" element={<Navigate to="/dashboard" replace />} /></Routes></BrowserRouter> }
-export default App
+  return (
+    <div className="app-shell">
+      <header className="topbar">
+        <Brand compact />
+        <nav className="nav-links">
+          <NavLink to="/dashboard">Overview</NavLink>
+          {admin ? (
+            <>
+              <NavLink to="/employees">Employees</NavLink>
+              <NavLink to="/monitoring">Monitoring</NavLink>
+            </>
+          ) : (
+            <>
+              <NavLink to="/attendance">Record attendance</NavLink>
+              <NavLink to="/history">My history</NavLink>
+            </>
+          )}
+        </nav>
+        <div className="topbar-user">
+          <div className="avatar">{user?.fullName.charAt(0)}</div>
+          <div className="user-copy">
+            <strong>{user?.fullName}</strong>
+            <small>{admin ? "HRD Administrator" : "Employee"}</small>
+          </div>
+          <button className="text-button" onClick={logout}>
+            Sign out
+          </button>
+        </div>
+      </header>
+      <main>
+        <Outlet />
+      </main>
+    </div>
+  );
+}
+
+function Forbidden() {
+  return (
+    <section className="page-content">
+      <div className="state-card">
+        <div className="empty-icon">!</div>
+        <strong>Access restricted</strong>
+        <span>You do not have permission to view this page.</span>
+        <NavLink className="secondary-button" to="/dashboard">
+          Back to overview
+        </NavLink>
+      </div>
+    </section>
+  );
+}
+
+function App() {
+  return (
+    <BrowserRouter>
+      <Routes>
+        <Route path="/login" element={<Login />} />
+        <Route
+          path="/forbidden"
+          element={
+            <AuthRoute>
+              <Forbidden />
+            </AuthRoute>
+          }
+        />
+        <Route
+          element={
+            <AuthRoute>
+              <Shell />
+            </AuthRoute>
+          }
+        >
+          <Route index element={<Navigate to="/dashboard" replace />} />
+          <Route path="dashboard" element={<DashboardRouter />} />
+          <Route
+            path="attendance"
+            element={
+              <AuthRoute roles={["EMPLOYEE"]}>
+                <AttendancePage />
+              </AuthRoute>
+            }
+          />
+          <Route
+            path="history"
+            element={
+              <AuthRoute roles={["EMPLOYEE"]}>
+                <HistoryPage />
+              </AuthRoute>
+            }
+          />
+          <Route
+            path="employees/new"
+            element={
+              <AuthRoute roles={["HRD_ADMIN"]}>
+                <EmployeeFormPage />
+              </AuthRoute>
+            }
+          />
+          <Route
+            path="employees/:id/edit"
+            element={
+              <AuthRoute roles={["HRD_ADMIN"]}>
+                <EmployeeFormPage />
+              </AuthRoute>
+            }
+          />
+          <Route
+            path="employees"
+            element={
+              <AuthRoute roles={["HRD_ADMIN"]}>
+                <EmployeesPage />
+              </AuthRoute>
+            }
+          />
+          <Route
+            path="monitoring"
+            element={
+              <AuthRoute roles={["HRD_ADMIN"]}>
+                <MonitoringPage />
+              </AuthRoute>
+            }
+          />
+        </Route>
+        <Route path="*" element={<Navigate to="/dashboard" replace />} />
+      </Routes>
+    </BrowserRouter>
+  );
+}
+
+export default App;

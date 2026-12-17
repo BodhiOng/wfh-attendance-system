@@ -1,7 +1,14 @@
-import { ConflictException, Injectable, NotFoundException } from '@nestjs/common';
+import {
+  ConflictException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import { CreateEmployeeDto } from './dto/create-employee.dto.js';
 import { UpdateEmployeeDto } from './dto/update-employee.dto.js';
-import { EmployeeRepository, type EmployeeRecord } from './employee.repository.js';
+import {
+  EmployeeRepository,
+  type EmployeeRecord,
+} from './employee.repository.js';
 import { hashPassword } from './password.js';
 
 @Injectable()
@@ -12,7 +19,10 @@ export class EmployeeService {
     const employeeNumber = input.employeeNumber.trim();
     const fullName = input.fullName.trim();
     const email = input.email.trim().toLowerCase();
-    const duplicate = await this.employees.findByEmployeeNumberOrEmail(employeeNumber, email);
+    const duplicate = await this.employees.findByEmployeeNumberOrEmail(
+      employeeNumber,
+      email,
+    );
     if (duplicate) this.throwDuplicate(duplicate, employeeNumber, email);
 
     try {
@@ -47,23 +57,40 @@ export class EmployeeService {
     const existing = await this.employees.findById(id);
     if (!existing) throw new NotFoundException('Employee not found');
 
-    const employeeNumber = input.employeeNumber?.trim() ?? existing.employee_number;
+    const employeeNumber =
+      input.employeeNumber?.trim() ?? existing.employee_number;
     const email = input.email?.trim().toLowerCase();
     if (email) {
-      const duplicate = await this.employees.findByEmployeeNumberOrEmail(employeeNumber, email, id);
+      const duplicate = await this.employees.findByEmployeeNumberOrEmail(
+        employeeNumber,
+        email,
+        id,
+      );
       if (duplicate) this.throwDuplicate(duplicate, employeeNumber, email);
     } else if (input.employeeNumber) {
-      const duplicate = await this.employees.findByEmployeeNumberOrEmail(employeeNumber, existing.email, id);
-      if (duplicate) this.throwDuplicate(duplicate, employeeNumber, existing.email);
+      const duplicate = await this.employees.findByEmployeeNumberOrEmail(
+        employeeNumber,
+        existing.email,
+        id,
+      );
+      if (duplicate)
+        this.throwDuplicate(duplicate, employeeNumber, existing.email);
     }
 
     try {
       const employee = await this.employees.update(id, {
-        employeeNumber: input.employeeNumber === undefined ? undefined : employeeNumber,
+        employeeNumber:
+          input.employeeNumber === undefined ? undefined : employeeNumber,
         fullName: input.fullName?.trim(),
         email,
-        department: input.department === undefined ? undefined : input.department?.trim() || null,
-        passwordHash: input.password === undefined ? undefined : await hashPassword(input.password),
+        department:
+          input.department === undefined
+            ? undefined
+            : input.department?.trim() || null,
+        passwordHash:
+          input.password === undefined
+            ? undefined
+            : await hashPassword(input.password),
         role: input.role,
         status: input.status,
       });
@@ -74,7 +101,11 @@ export class EmployeeService {
     }
   }
 
-  private throwDuplicate(employee: EmployeeRecord, employeeNumber: string, email: string): never {
+  private throwDuplicate(
+    employee: EmployeeRecord,
+    employeeNumber: string,
+    email: string,
+  ): never {
     if (employee.employee_number === employeeNumber) {
       throw new ConflictException('Employee number is already in use');
     }
@@ -84,8 +115,17 @@ export class EmployeeService {
     throw new ConflictException('Employee number or email is already in use');
   }
 
-  private handleDuplicateError(error: unknown, employeeNumber: string, email?: string): void {
-    if (typeof error === 'object' && error !== null && 'code' in error && error.code === 'ER_DUP_ENTRY') {
+  private handleDuplicateError(
+    error: unknown,
+    employeeNumber: string,
+    email?: string,
+  ): void {
+    if (
+      typeof error === 'object' &&
+      error !== null &&
+      'code' in error &&
+      error.code === 'ER_DUP_ENTRY'
+    ) {
       const message = String('sqlMessage' in error ? error.sqlMessage : '');
       if (message.includes('employee_number')) {
         throw new ConflictException('Employee number is already in use');
@@ -93,7 +133,9 @@ export class EmployeeService {
       if (message.includes('email')) {
         throw new ConflictException('Email is already in use');
       }
-      throw new ConflictException(`Employee number ${employeeNumber}${email ? ` or email ${email}` : ''} is already in use`);
+      throw new ConflictException(
+        `Employee number ${employeeNumber}${email ? ` or email ${email}` : ''} is already in use`,
+      );
     }
   }
 

@@ -1,4 +1,12 @@
-import { IsEmail, IsEnum, IsNotEmpty, IsOptional, IsString, MaxLength, MinLength } from 'class-validator';
+import {
+  IsEmail,
+  IsEnum,
+  IsNotEmpty,
+  IsOptional,
+  IsString,
+  MaxLength,
+  MinLength,
+} from 'class-validator';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import type { EmployeeRecord } from '../employee.repository.js';
 
@@ -20,13 +28,22 @@ export class CreateEmployeeDto {
   @MaxLength(150)
   email!: string;
 
-  @ApiPropertyOptional({ example: 'Operations', nullable: true, maxLength: 100 })
+  @ApiPropertyOptional({
+    example: 'Operations',
+    nullable: true,
+    maxLength: 100,
+  })
   @IsOptional()
   @IsString()
   @MaxLength(100)
   department?: string | null;
 
-  @ApiProperty({ example: 'Password123', minLength: 8, maxLength: 128, format: 'password' })
+  @ApiProperty({
+    example: 'Password123',
+    minLength: 8,
+    maxLength: 128,
+    format: 'password',
+  })
   @IsString()
   @MinLength(8)
   @MaxLength(128)
