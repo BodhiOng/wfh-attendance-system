@@ -289,13 +289,13 @@
 
 ---
 
-- [ ] Confirm inactive users cannot access the application
+- [x] Confirm inactive users cannot access the application
 
 ---
 
-- [ ] Run linting and formatting
+- [x] Run linting and formatting
 
-- [ ] Remove unused code and debug logs
+- [x] Remove unused code and debug logs
 
 ---
 
