@@ -253,9 +253,9 @@
 
 ---
 
-- [ ] Test employee CRUD
+- [x] Test employee CRUD
 
-- [ ] Test duplicate employee number and email validation
+- [x] Test duplicate employee number and email validation
 
 ---
 

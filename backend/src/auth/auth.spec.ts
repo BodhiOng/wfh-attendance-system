@@ -7,6 +7,7 @@ import { Reflector } from '@nestjs/core';
 import { JwtService } from '@nestjs/jwt';
 import { describe, expect, it } from 'vitest';
 import { AuthService } from './auth.service.js';
+import { EmployeeService } from './employee.service.js';
 import { JwtAuthGuard } from './jwt-auth.guard.js';
 import { Roles } from './roles.decorator.js';
 import { RolesGuard } from './roles.guard.js';
@@ -201,5 +202,73 @@ describe('role authorization guard', () => {
     );
 
     expect(guard.canActivate(context)).toBe(true);
+  });
+});
+
+describe('employee management', () => {
+  it('supports employee create, list, detail, and update operations', async () => {
+    const created = employee({ id: 2, employee_number: 'EMP-002' });
+    const updated = employee({
+      id: 2,
+      employee_number: 'EMP-002',
+      full_name: 'Updated Employee',
+    });
+    const repository = {
+      findByEmployeeNumberOrEmail: async () => null,
+      create: async (input: Record<string, unknown>) => ({
+        ...created,
+        full_name: input.fullName as string,
+        password_hash: input.passwordHash as string,
+      }),
+      findAll: async () => [created],
+      findById: async (id: number) =>
+        id === 2 ? (created as EmployeeRecord) : null,
+      update: async () => updated,
+    };
+    const service = new EmployeeService(repository as never);
+
+    const createdResult = await service.create({
+      employeeNumber: ' EMP-002 ',
+      fullName: 'Test Employee',
+      email: 'employee@example.com',
+      department: 'Operations',
+      password: 'Password@123',
+      role: 'EMPLOYEE',
+      status: 'ACTIVE',
+    });
+    const listResult = await service.list();
+    const detailResult = await service.findById(2);
+    const updateResult = await service.update(2, {
+      fullName: 'Updated Employee',
+    });
+
+    expect(createdResult).toMatchObject({ id: 2, employeeNumber: 'EMP-002' });
+    expect(createdResult).not.toHaveProperty('passwordHash');
+    expect(listResult).toHaveLength(1);
+    expect(detailResult).toMatchObject({ id: 2, employeeNumber: 'EMP-002' });
+    expect(updateResult).toMatchObject({
+      id: 2,
+      fullName: 'Updated Employee',
+    });
+  });
+
+  it.each([
+    ['employee number', employee({ employee_number: 'EMP-001' })],
+    ['email', employee({ email: 'employee@example.com' })],
+  ])('rejects a duplicate %s', async (_field, duplicate) => {
+    const repository = {
+      findByEmployeeNumberOrEmail: async () => duplicate,
+      create: async () => duplicate,
+    };
+    const service = new EmployeeService(repository as never);
+
+    await expect(
+      service.create({
+        employeeNumber: 'EMP-001',
+        fullName: 'Another Employee',
+        email: 'employee@example.com',
+        password: 'Password@123',
+      }),
+    ).rejects.toThrow(/already in use/i);
   });
 });
