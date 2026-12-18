@@ -259,25 +259,25 @@
 
 ---
 
-- [ ] Test valid photo upload
+- [x] Test valid photo upload
 
-- [ ] Test invalid file type rejection
+- [x] Test invalid file type rejection
 
-- [ ] Test file size rejection
+- [x] Test file size rejection
 
-- [ ] Test duplicate daily attendance rejection
+- [x] Test duplicate daily attendance rejection
 
-- [ ] Test employee data isolation
+- [x] Test employee data isolation
 
-- [ ] Test HRD view-only attendance access
+- [x] Test HRD view-only attendance access
 
-- [ ] Test attendance filters and pagination
+- [x] Test attendance filters and pagination
 
 ---
 
-- [ ] Run backend tests
+- [x] Run backend tests
 
-- [ ] Run frontend build
+- [x] Run frontend build
 
 ### Security and quality
 
