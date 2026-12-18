@@ -251,13 +251,9 @@
 
 - [x] Test Employee and HRD Admin authorization
 
----
-
 - [x] Test employee CRUD
 
 - [x] Test duplicate employee number and email validation
-
----
 
 - [x] Test valid photo upload
 
@@ -273,17 +269,17 @@
 
 - [x] Test attendance filters and pagination
 
----
-
 - [x] Run backend tests
 
 - [x] Run frontend build
 
 ### Security and quality
 
-- [ ] Confirm passwords and tokens are not logged
+- [x] Confirm passwords and tokens are not logged
 
-- [ ] Confirm secrets are excluded from Git
+- [x] Confirm secrets are excluded from Git
+
+---
 
 - [ ] Confirm uploaded files are validated
 
@@ -291,11 +287,17 @@
 
 - [ ] Confirm CORS configuration is correct
 
+---
+
 - [ ] Confirm inactive users cannot access the application
+
+---
 
 - [ ] Run linting and formatting
 
 - [ ] Remove unused code and debug logs
+
+---
 
 - [ ] Review responsive layout on desktop and mobile
 

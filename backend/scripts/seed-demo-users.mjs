@@ -65,9 +65,8 @@ try {
     );
   }
 
-  console.log('Demo accounts seeded successfully:');
-  console.log(`Employee: ${users[0].employeeNumber} / ${employeePassword}`);
-  console.log(`HRD Admin: ${users[1].employeeNumber} / ${adminPassword}`);
+  console.log('Demo accounts seeded successfully.');
+  console.log('Credentials are supplied through environment variables and are not logged.');
 } finally {
   await pool.end();
 }
