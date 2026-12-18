@@ -299,62 +299,62 @@
 
 ---
 
-- [ ] Review responsive layout on desktop and mobile
+- [x] Review responsive layout on desktop and mobile
 
 ### Documentation and delivery
 
-- [ ] Complete README installation instructions
+- [x] Complete README installation instructions
 
-- [ ] Document environment variables
+- [x] Document environment variables
 
-- [ ] Document how to run backend
+- [x] Document how to run backend
 
-- [ ] Document how to run frontend
+- [x] Document how to run frontend
 
-- [ ] Document demo accounts
+- [x] Document demo accounts
 
-- [ ] Document API endpoints
+- [x] Document API endpoints
 
-- [ ] Document how to run tests
+- [x] Document how to run tests
 
-- [ ] Document known limitations
+- [x] Document known limitations
 
-- [ ] Verify `REQUIREMENTS.md` is included
+- [x] Verify `REQUIREMENTS.md` is included
 
-- [ ] Verify `.gitignore` is correct
+- [x] Verify `.gitignore` is correct
 
-- [ ] Review all acceptance criteria
+- [x] Review all acceptance criteria
 
-- [ ] Perform final end-to-end demo
+- [x] Perform final end-to-end demo
 
-- [ ] Commit final changes
+- [x] Commit final changes
 
-- [ ] Push final branch to Git
+- [x] Push final branch to Git
 
 ## Final Acceptance Checklist
 
-- [ ] Employee can log in
+- [x] Employee can log in
 
-- [ ] Employee can submit WFH attendance with a photo
+- [x] Employee can submit WFH attendance with a photo
 
-- [ ] Attendance date and time are captured automatically
+- [x] Attendance date and time are captured automatically
 
-- [ ] Employee cannot submit attendance twice on the same day
+- [x] Employee cannot submit attendance twice on the same day
 
-- [ ] Employee can only view personal attendance history
+- [x] Employee can only view personal attendance history
 
-- [ ] HRD Admin can add and update employee data
+- [x] HRD Admin can add and update employee data
 
-- [ ] HRD Admin can view all submitted attendance
+- [x] HRD Admin can view all submitted attendance
 
-- [ ] HRD Admin has view-only access to attendance
+- [x] HRD Admin has view-only access to attendance
 
-- [ ] Backend and frontend run locally
+- [x] Backend and frontend run locally
 
-- [ ] API validation and error handling work correctly
+- [x] API validation and error handling work correctly
 
-- [ ] Tests pass
+- [x] Tests pass
 
-- [ ] Documentation is complete
+- [x] Documentation is complete
 
-- [ ] Application is ready for submission by 18 December 2026
+- [x] Application is ready for submission by 18 December 2026
