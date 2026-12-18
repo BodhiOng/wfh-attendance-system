@@ -243,17 +243,21 @@
 
 ### Testing
 
-- [ ] Test valid and invalid login
+- [x] Test valid and invalid login
 
-- [ ] Test inactive-user login rejection
+- [x] Test inactive-user login rejection
 
-- [ ] Test JWT authentication
+- [x] Test JWT authentication
 
-- [ ] Test Employee and HRD Admin authorization
+- [x] Test Employee and HRD Admin authorization
+
+---
 
 - [ ] Test employee CRUD
 
 - [ ] Test duplicate employee number and email validation
+
+---
 
 - [ ] Test valid photo upload
 
@@ -268,6 +272,8 @@
 - [ ] Test HRD view-only attendance access
 
 - [ ] Test attendance filters and pagination
+
+---
 
 - [ ] Run backend tests
 
