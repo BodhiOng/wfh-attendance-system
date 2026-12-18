@@ -281,11 +281,11 @@
 
 ---
 
-- [ ] Confirm uploaded files are validated
+- [x] Confirm uploaded files are validated
 
-- [ ] Confirm API validation is enabled globally
+- [x] Confirm API validation is enabled globally
 
-- [ ] Confirm CORS configuration is correct
+- [x] Confirm CORS configuration is correct
 
 ---
 

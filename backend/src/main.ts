@@ -8,7 +8,11 @@ import path from 'node:path';
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
   app.setGlobalPrefix('api/v1');
-  app.enableCors({ origin: true, credentials: true });
+  const corsOrigins = (process.env.CORS_ORIGIN ?? 'http://localhost:5173')
+    .split(',')
+    .map((origin) => origin.trim())
+    .filter(Boolean);
+  app.enableCors({ origin: corsOrigins, credentials: true });
   app.use(
     '/uploads',
     express.static(path.resolve(process.env.UPLOAD_DIR ?? 'uploads')),
